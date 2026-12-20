@@ -127,6 +127,24 @@ aside nav button{flex-direction:column;gap:2px;padding:7px 12px;font-size:.7rem;
 main{padding-bottom:96px}.top,.foco{grid-template-columns:1fr;justify-items:center}.now-card{width:100%}.fring{width:210px;height:210px}
 .blk{grid-template-columns:76px 1fr auto;gap:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.qg{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start}
+.pal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:440px;overflow:auto}
+.pg{margin-bottom:10px}.pg small{display:block;font-weight:700;color:var(--mut);text-transform:uppercase;font-size:.7rem;letter-spacing:.06em;margin-bottom:4px}
+.pcx{padding:8px 10px;margin:4px 0;border-radius:8px;border-left:6px solid var(--cm);background:var(--bg);font-weight:600;font-size:.9rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.pcx:hover{transform:translateX(3px)}
+.pcx.P,.qi.P{border-color:var(--pc)}.pcx.C,.qi.C{border-color:var(--cb)}.pcx.X,.qi.X{border-color:var(--cm)}.pcx.S,.qi.S{border-color:var(--sm)}
+.ghost{position:fixed;transform:translate(-50%,-50%) rotate(-2deg);pointer-events:none;z-index:60;box-shadow:0 10px 24px rgba(0,0,0,.3);width:220px;opacity:.95}
+.drop{min-height:220px;border:2px dashed var(--line);border-radius:12px;padding:10px;background:color-mix(in srgb,var(--card) 70%,transparent);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.vz{color:var(--mut);text-align:center;margin:80px 0}
+.qi{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--cm);border-radius:10px;padding:10px 12px;margin-bottom:8px;animation:in .25s}
+.qi .nt{width:100%;margin-top:4px;font-size:.88rem;padding:6px 8px}
+.mn{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.85rem}
+.mn button,.rm{font:inherit;font-weight:800;width:30px;height:30px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.rm{border:0;background:none;font-size:1.3rem;color:var(--mut)}
+textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical}
+@media(max-width:760px){.qg{grid-template-columns:1fr}.pal{max-height:230px}.qi{grid-template-columns:1fr auto}.qi .rm{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
@@ -156,7 +174,7 @@ main{padding-bottom:96px}.top,.foco{grid-template-columns:1fr;justify-items:cent
 <p class="ds" id="fl"></p></div></div>
 </section>
 <section id="stats" hidden></section>
-<section id="hoje" hidden></section>
+<section id="hoje" hidden><div id="hl"></div><div id="quadro"></div></section>
 <section id="semana" hidden></section>
 
 <section id="materias" hidden>
@@ -263,9 +281,9 @@ function renderHoje(){
  h+=`<h2>${DIAS[vd]}${eh?"":" · só visualização"}</h2>`;
  blocos(vd).forEach(b=>{const m=S[b.k],now=eh&&agora>=b.s&&agora<b.e,d=eh&&ok.includes(b.i);
   h+=`<div class="blk ${m[2]}${now?" now":""}${d?" done":""}"><div class="tm">${hh(b.s)}<small>até ${hh(b.e)}</small></div><div><div class="nm">${m[0]}${now?" · agora":""}</div><div class="ds">${m[1]}</div></div><input type="checkbox" aria-label="Concluído: ${m[0]}" data-i="${b.i}" ${d?"checked":""} ${eh?"":"disabled"}></div>`});
- $("hoje").innerHTML=h;
- $("hoje").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{vd=+c.dataset.d;renderHoje()});
- $("hoje").querySelectorAll("input").forEach(c=>c.onchange=()=>{let o=feitos();const i=+c.dataset.i;o=c.checked?[...new Set([...o,i])]:o.filter(x=>x!==i);sv("ok:"+dkey(),JSON.stringify(o));renderHoje()});
+ $("hl").innerHTML=h;
+ $("hl").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{vd=+c.dataset.d;renderHoje()});
+ $("hl").querySelectorAll("input").forEach(c=>c.onchange=()=>{let o=feitos();const i=+c.dataset.i;o=c.checked?[...new Set([...o,i])]:o.filter(x=>x!==i);sv("ok:"+dkey(),JSON.stringify(o));renderHoje()});
  progresso();
 }
 function renderSemana(){
@@ -352,7 +370,40 @@ $("fgo").onclick=()=>{if(T.run){T.run=false}else{T.run=true;T.end=Date.now()+T.r
 $("frs").onclick=()=>{T={f:"foco",rest:pre[0]*60,dur:pre[0]*60,run:false,end:0};pintaFoco()};
 document.querySelectorAll(".chip[data-p]").forEach(c=>c.onclick=()=>{document.querySelectorAll(".chip[data-p]").forEach(x=>x.classList.toggle("on",x===c));pre=c.dataset.p.split(",").map(Number);$("frs").click()});
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.t==="stats")renderStats();if(b.dataset.t==="painel"){$("painel").dataset.s="";renderPainel()}if(b.dataset.t==="foco")pintaFoco()}));
-renderHoje();renderSemana();status();renderStats();pintaFoco();setInterval(tick,20000);setInterval(sec,1000);
+
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const qget=()=>{try{return JSON.parse(ld("dia:"+dkey(),'{"it":[],"tx":""}'))}catch(e){return{it:[],tx:""}}};
+const qset=q=>sv("dia:"+dkey(),JSON.stringify(q));
+const alvo=(x,y)=>document.elementFromPoint?document.elementFromPoint(x,y):null;
+function qadd(k,m){const q=qget();q.it.push({k,m:m||60,n:""});qset(q);renderQuadro()}
+function arrastar(e){
+ const el=e.currentTarget,k=el.dataset.k,x0=e.clientX,y0=e.clientY;let g=null,mv=false;
+ const dr=()=>$("drop");
+ const over=(x,y)=>{const t=alvo(x,y);return !!(t&&t.closest&&t.closest("#drop"))};
+ const move=ev=>{if(!mv&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){mv=true;g=el.cloneNode(true);g.classList.add("ghost");document.body.appendChild(g)}
+  if(g){g.style.left=ev.clientX+"px";g.style.top=ev.clientY+"px";dr().classList.toggle("over",over(ev.clientX,ev.clientY))}};
+ const fim=ev=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",fim);window.removeEventListener("pointercancel",fim);
+  if(g)g.remove();dr().classList.remove("over");
+  if(ev.type!=="pointercancel"&&(!mv||over(ev.clientX,ev.clientY)))qadd(k)};
+ window.addEventListener("pointermove",move);window.addEventListener("pointerup",fim);window.addEventListener("pointercancel",fim);
+ e.preventDefault();
+}
+function renderQuadro(){
+ const q=qget(),tot=q.it.reduce((t,x)=>t+x.m,0);
+ const pal=[["P","PCERJ"],["C","CFO"],["X","Comum aos dois"],["S","Simulado e revisão"]].map(([g,n])=>`<div class="pg"><small>${n}</small>${Object.keys(S).filter(k=>S[k][2]===g).map(k=>`<div class="pcx ${g}" data-k="${k}">${S[k][0]}</div>`).join("")}</div>`).join("");
+ const itens=q.it.length?q.it.map((x,i)=>`<div class="qi ${S[x.k][2]}"><div><b>${S[x.k][0]}</b><input class="nt" data-i="${i}" placeholder="O que estudei (assunto)" value="${esc(x.n)}"></div><div class="mn"><button data-a="-" data-i="${i}" aria-label="Menos 15 minutos">−</button><span>${x.m}min</span><button data-a="+" data-i="${i}" aria-label="Mais 15 minutos">+</button></div><button class="rm" data-a="x" data-i="${i}" aria-label="Remover">×</button></div>`).join(""):'<p class="vz">Solte aqui o que você estudou hoje</p>';
+ $("quadro").innerHTML=`<h2>Quadro do dia</h2><p class="ds">Arraste uma matéria para o quadro (ou toque nela). Ajuste o tempo e escreva o assunto estudado.</p>
+ <div class="qg"><div class="pal">${pal}</div><div><div id="drop" class="drop">${itens}</div>
+ <p class="ds"><b>${Math.floor(tot/60)}h${String(tot%60).padStart(2,"0")}</b> registradas hoje · <button class="chip" id="imp">Importar blocos concluídos</button></p></div></div>
+ <label for="tx">Anotações do dia</label><textarea id="tx" rows="5" placeholder="Resumo, dúvidas, erros, o que revisar amanhã...">${esc(q.tx)}</textarea>`;
+ $("quadro").querySelectorAll(".pcx").forEach(c=>c.addEventListener("pointerdown",arrastar));
+ $("quadro").querySelectorAll(".nt").forEach(c=>c.oninput=()=>{const q=qget();q.it[+c.dataset.i].n=c.value;qset(q)});
+ $("quadro").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const q=qget(),i=+b.dataset.i,a=b.dataset.a;
+  if(a==="x")q.it.splice(i,1);else q.it[i].m=Math.max(15,q.it[i].m+(a==="+"?15:-15));qset(q);renderQuadro()});
+ $("tx").oninput=()=>{const q=qget();q.tx=$("tx").value;qset(q)};
+ $("imp").onclick=()=>{const q=qget(),dia=new Date().getDay();feitos().forEach(i=>{const k=PLAN[dia][i];if(k)q.it.push({k,m:60,n:""})});qset(q);renderQuadro()};
+}
+renderHoje();renderSemana();status();renderStats();pintaFoco();renderQuadro();setInterval(tick,20000);setInterval(sec,1000);
 </script>
 </body>
 </html>
